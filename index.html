@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FM27 Broadcast Glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050608;
+      --glass: rgba(20, 23, 31, 0.78);
+      --glass-strong: rgba(26, 30, 41, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #8e96a8;
+      --volt: #c8ff00;
+      --volt-dim: rgba(200, 255, 0, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.16);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --font-display: 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 85% -5%, rgba(200, 255, 0, 0.09), transparent 42%),
+        radial-gradient(circle at 10% 15%, rgba(56, 189, 248, 0.08), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Native iOS Frosted Broadcast Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 10, 14, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .club-badge-row { display: flex; align-items: center; gap: 10px; }
+
+    .volt-stripe {
+      width: 4px;
+      height: 30px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--volt), var(--cyan));
+      box-shadow: 0 0 12px rgba(200, 255, 0, 0.45);
+    }
+
+    .club-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .sub { font-size: 0.74rem; color: var(--muted); }
+
+    .sync-btn {
+      background: var(--volt);
+      color: #050608;
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(200, 255, 0, 0.25);
+      transition: transform 0.12s ease;
+    }
+    .sync-btn:active { transform: scale(0.96); }
+    .sync-btn:disabled { opacity: 0.5; }
+
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px auto 0;
+      max-width: 1140px;
+    }
+
+    .kpi-pill {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-pill::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent);
+    }
+    .kpi-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-top: 1px;
+      color: var(--text);
+    }
+
+    /* Native iOS Floating Glass Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 40;
+      background: rgba(12, 14, 20, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-top: 1px solid var(--glass-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px calc(9px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      padding: 4px;
+      transition: color 0.15s ease;
+    }
+    .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .nav-btn.active { color: var(--volt); }
+    .nav-btn.active svg { filter: drop-shadow(0 0 6px rgba(200, 255, 0, 0.45)); }
+
+    main { padding: 14px 14px; max-width: 1140px; margin: 0 auto; }
+
+    /* Segmented iOS Controls & Filter Bar */
+    .segmented {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    select, input {
+      background: rgba(10, 12, 18, 0.85);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--volt); }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--volt);
+      color: #050608;
+      border-color: var(--volt);
+    }
+
+    /* Sort Strip for Mobile & Desktop */
+    .sort-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .sort-strip::-webkit-scrollbar { display: none; }
+    .sort-chip {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sort-chip.active {
+      border-color: var(--volt);
+      color: var(--volt);
+      background: var(--volt-dim);
+    }
+
+    /* Section Headers */
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 18px 0 8px;
+      padding: 0 2px;
+    }
+    .group-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--volt);
+    }
+
+    /* Broadcast Glass Player Cards */
+    .player-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .p-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 6px 9px;
+      align-items: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .p-card:hover { border-color: var(--glass-highlight); background: var(--glass-strong); }
+
+    .pos-shield {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.94rem;
+      letter-spacing: 0.03em;
+      background: linear-gradient(145deg, rgba(200, 255, 0, 0.2), rgba(200, 255, 0, 0.06));
+      color: var(--volt);
+      border: 1px solid rgba(200, 255, 0, 0.35);
+      cursor: pointer;
+    }
+    .pos-shield.gk {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(56, 189, 248, 0.06));
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .pos-shield small {
+      font-family: var(--font-sans);
+      font-size: 0.56rem;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-top: -2px;
+    }
+
+    .p-main { min-width: 0; cursor: pointer; }
+    .p-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 1px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .p-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+    .p-val {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .p-wage { font-size: 0.66rem; color: var(--muted); }
+
+    .p-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .p-actions select { padding: 3px 7px; font-size: 0.7rem; border-radius: 7px; }
+    .p-actions input { flex: 1; padding: 3px 8px; font-size: 0.7rem; border-radius: 7px; }
+
+    /* Visual Position & Fit Badges */
+    .pos-chip {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+    .pos-nat { background: rgba(200, 255, 0, 0.16); color: var(--volt); border: 1px solid rgba(200, 255, 0, 0.32); }
+    .pos-acc { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.32); }
+    .pos-comp { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.3); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+    }
+    .good { background: rgba(200, 255, 0, 0.18); color: var(--volt); }
+    .mid { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+    .bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .tag-Keep { color: var(--volt); } .tag-Sell { color: #fca5a5; } .tag-Loan { color: #fcd34d; } .tag-Target { color: var(--cyan); }
+
+    /* Studio Tactical Pitch (Broadcast Neon Grid) */
+    .pitch {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      height: 550px;
+      margin: 0 auto 14px;
+      background:
+        linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(6, 78, 59, 0.25) 100%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 46px),
+        #091310;
+      border: 1.5px solid rgba(200, 255, 0, 0.28);
+      border-radius: 18px;
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.65), 0 10px 30px rgba(0,0,0,0.5);
+      overflow: hidden;
+    }
+    .pitch::before {
+      content: "";
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .pitch::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 110px; height: 110px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+    }
+
+    .slot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 13, 20, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      padding: 6px 8px;
+      width: 138px;
+      text-align: center;
+      font-size: 0.72rem;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+    .slot-pos {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--volt);
+    }
+    .player-link { color: var(--text); font-weight: 700; cursor: pointer; text-decoration: none; }
+    .player-link:hover { color: var(--volt); }
+
+    /* Swipeable Tactic Cards */
+    .swipe-hint { text-align: center; font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+    .swipe-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .swipe-track::-webkit-scrollbar { display: none; }
+    .swipe-pane {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .role-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .role-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .cand-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cand-pill {
+      background: rgba(10, 12, 18, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .cand-pill:hover { border-color: var(--volt); }
+
+    /* Club & Finances Grid */
+    .fin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; }
+    .stat-box {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-top: 4px;
+    }
+
+    /* Native iOS Slide-Up Player Dossier Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    @media (min-width: 760px) {
+      .modal-backdrop { align-items: center; padding: 18px; }
+    }
+    .modal {
+      background: rgba(15, 18, 26, 0.96);
+      backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-highlight);
+      border-radius: 24px 24px 0 0;
+      max-width: 920px;
+      width: 100%;
+      max-height: 91vh;
+      overflow-y: auto;
+      padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.75);
+      animation: sheetUp 0.22s ease-out;
+    }
+    @media (min-width: 760px) {
+      .modal { border-radius: 20px; padding: 20px; }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.22);
+      margin: 0 auto 12px;
+    }
+
+    .modal-hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    /* Visual Footedness Pips */
+    .foot-bar { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; }
+    .foot-pips { display: inline-flex; gap: 2px; }
+    .pip { width: 8px; height: 8px; border-radius: 2px; background: rgba(255,255,255,0.1); }
+    .pip.strong { background: var(--volt); box-shadow: 0 0 6px rgba(200, 255, 0, 0.5); }
+    .pip.fair { background: var(--cyan); }
+    .pip.weak { background: #64748b; }
+
+    /* Mini Position Pitch inside Sheet */
+    .mini-pitch {
+      position: relative;
+      width: 164px;
+      height: 218px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.28)), #091310;
+      border: 1.5px solid rgba(200, 255, 0, 0.3);
+      border-radius: 12px;
+    }
+    .mp-dot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .mp-nat { background: var(--volt); color: #050608; }
+    .mp-acc { background: var(--cyan); color: #050608; }
+    .mp-comp { background: #f59e0b; color: #050608; }
+    .mp-awk { background: #f97316; color: #fff; opacity: 0.85; }
+
+    .attr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .attr-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+    .attr-card h4 {
+      font-family: var(--font-display);
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--volt);
+    }
+    .attr-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .a-elite { color: var(--volt); font-weight: 800; }
+    .a-good { color: var(--cyan); font-weight: 700; }
+    .a-avg { color: #e2e8f0; }
+    .a-low { color: #64748b; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--glass-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; background: rgba(255,255,255,0.03); }
+
+    .hidden { display: none !important; }
+    @media (max-width: 600px) { .slot { width: 100px; font-size: 0.64rem; padding: 4px; } .pitch { height: 480px; } }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="club-badge-row">
+        <button class="pill-btn hidden" id="backBtn" onclick="goBack()" style="padding:6px 11px">← Back</button>
+        <div class="volt-stripe"></div>
+        <div>
+          <h1 class="club-title" id="clubTitle">FM27 Manager</h1>
+          <div class="sub" id="saveMeta">Tap Sync to load latest save</div>
+        </div>
+      </div>
+      <div id="localSyncControls" style="display:flex;gap:6px;align-items:center">
+        <select id="saveSelect" style="max-width:165px;padding:6px 8px;font-size:0.75rem"></select>
+        <button class="sync-btn" id="syncBtn" onclick="syncSave()">Sync</button>
+      </div>
+    </div>
+    <div class="kpi-ribbon">
+      <div class="kpi-pill"><div class="kpi-lbl">League Standing</div><div class="kpi-num" id="kpiPos">—</div></div>
+      <div class="kpi-pill"><div class="kpi-lbl">Transfer Avail</div><div class="kpi-num" style="color:var(--volt)" id="kpiTrans">—</div></div>
+      <div class="kpi-pill"><div class="kpi-lbl">Wage Avail</div><div class="kpi-num" style="color:var(--cyan)" id="kpiWage">—</div></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: SQUAD -->
+    <section id="tab-squad">
+      <div class="filter-bar">
+        <div class="segmented" id="unitSegmented">
+          <button class="seg-btn active" onclick="setUnit('all', this)">All</button>
+          <button class="seg-btn" onclick="setUnit('0', this)">1st Team</button>
+          <button class="seg-btn" onclick="setUnit('1', this)">U21</button>
+          <button class="seg-btn" onclick="setUnit('2', this)">U18</button>
+        </div>
+        <select id="squadRoleFilter" onchange="onSquadRoleChange()">
+          <option value="">Role Fit (Off)</option>
+        </select>
+        <input type="text" id="squadSearch" placeholder="Search squad..." oninput="renderSquad()" style="flex:1;min-width:120px">
+      </div>
+
+      <div class="sort-strip">
+        <button class="sort-chip active" id="sq-sort-pos" onclick="toggleSquadSort('pos')">Pos ▲</button>
+        <button class="sort-chip" id="sq-sort-name" onclick="toggleSquadSort('name')">Name</button>
+        <button class="sort-chip" id="sq-sort-age" onclick="toggleSquadSort('age')">Age</button>
+        <button class="sort-chip" id="sq-sort-ca" onclick="toggleSquadSort('ca')">CA / PA</button>
+        <button class="sort-chip" id="sq-sort-value" onclick="toggleSquadSort('value')">Value</button>
+        <button class="sort-chip" id="sq-sort-wage" onclick="toggleSquadSort('wage')">Wage</button>
+        <button class="sort-chip" id="sq-sort-expires" onclick="toggleSquadSort('expires')">Expiry</button>
+        <button class="sort-chip hidden" id="sq-sort-fit" onclick="toggleSquadSort('fit')">Role Fit</button>
+        <button class="sort-chip hidden" id="resetSquadSortBtn" onclick="resetSquadSort()" style="border-color:var(--cyan);color:var(--cyan)">Reset</button>
+      </div>
+
+      <div id="squadContainer"></div>
+    </section>
+
+    <!-- TAB 2: TACTICS -->
+    <section id="tab-tactic" class="hidden">
+      <div class="filter-bar">
+        <strong id="tacticNameLabel" style="font-family:var(--font-display);font-size:1.1rem;letter-spacing:0.03em;text-transform:uppercase">Active Tactic</strong>
+        <div class="segmented">
+          <button class="seg-btn active" id="phaseIpBtn" onclick="setPhase('ip')">In Possession</button>
+          <button class="seg-btn" id="phaseOopBtn" onclick="setPhase('oop')">Out of Possession</button>
+        </div>
+        <label class="sub" style="margin-left:auto"><input type="checkbox" id="incReserves" onchange="saveTacticState()"> Include U21/U18</label>
+      </div>
+
+      <div class="pitch" id="pitch"></div>
+
+      <div class="swipe-hint">← SWIPE LEFT / RIGHT FOR ROLE DEPTH & ACTIVE ROLES →</div>
+      <div class="swipe-track">
+        <div class="swipe-pane">
+          <h3 style="font-family:var(--font-display);margin:0 0 10px;font-size:1.1rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--volt)">Best Players by Role (Position Order)</h3>
+          <div id="roleCandidatesList"></div>
+        </div>
+        <div class="swipe-pane">
+          <h3 style="font-family:var(--font-display);margin:0 0 10px;font-size:1.1rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--cyan)">Active Slot Roles & Depth (IP / OOP)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pos</th><th>Active Role</th><th>Starter</th><th>Backup</th></tr></thead>
+              <tbody id="depthTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLUB & FINANCES -->
+    <section id="tab-finances" class="hidden">
+      <div class="fin-grid" id="finGrid"></div>
+    </section>
+
+    <!-- TAB 4: SCOUTING -->
+    <section id="tab-scout" class="hidden">
+      <div class="filter-bar">
+        <select id="scoutPosFilter" onchange="clearSimilar(); resetScoutLimit(); loadScout()">
+          <option value="">All Positions</option>
+          <option value="gk">GK</option><option value="dc">DC</option>
+          <option value="dl">DL</option><option value="dr">DR</option>
+          <option value="dm">DM</option><option value="mc">MC</option>
+          <option value="amc">AMC</option><option value="aml">AML</option>
+          <option value="amr">AMR</option><option value="stc">ST</option>
+        </select>
+        <select id="scoutRoleFilter" onchange="clearSimilar(); resetScoutLimit(); loadScout()">
+          <option value="">All FM27 Roles</option>
+        </select>
+        <input type="number" id="scoutAge" placeholder="Max Age" min="15" max="40" style="width:88px" onchange="resetScoutLimit(); loadScout()">
+        <input type="number" id="scoutMaxVal" placeholder="Max Value (£)" step="500000" style="width:124px" onchange="resetScoutLimit(); loadScout()">
+        <input type="text" id="scoutSearch" placeholder="Name or club..." oninput="resetScoutLimit(); loadScout()" style="flex:1;min-width:120px">
+        <button class="pill-btn" onclick="resetScoutFilters()">Reset Filters</button>
+      </div>
+
+      <div id="similarBanner" class="filter-bar hidden" style="border-color:var(--volt);background:var(--volt-dim)">
+        <span id="similarText" style="font-size:0.82rem;font-weight:700;color:var(--volt)"></span>
+        <button class="pill-btn" onclick="clearSimilar(); loadScout()">Clear Match ✕</button>
+      </div>
+
+      <div class="sort-strip">
+        <button class="sort-chip active" id="sc-sort-value" onclick="toggleScoutSort('value')">Value ▼</button>
+        <button class="sort-chip" id="sc-sort-ca" onclick="toggleScoutSort('ca')">CA / PA</button>
+        <button class="sort-chip" id="sc-sort-age" onclick="toggleScoutSort('age')">Age</button>
+        <button class="sort-chip" id="sc-sort-wage" onclick="toggleScoutSort('wage')">Wage</button>
+        <button class="sort-chip" id="sc-sort-pos" onclick="toggleScoutSort('pos')">Pos</button>
+        <button class="sort-chip" id="sc-sort-name" onclick="toggleScoutSort('name')">Name</button>
+        <button class="sort-chip hidden" id="sc-sort-sim" onclick="toggleScoutSort('sim')">Radar Match</button>
+        <button class="sort-chip hidden" id="sc-sort-fit" onclick="toggleScoutSort('fit')">Role Fit</button>
+      </div>
+
+      <div class="group-header" style="margin-top:4px">
+        <span class="group-title">Scouting Database</span>
+        <span class="sub" id="scoutCountLabel">Loading...</span>
+      </div>
+
+      <div class="player-list" id="scoutList"></div>
+
+      <div style="text-align:center;margin-top:16px">
+        <button class="pill-btn hidden" id="scoutMoreBtn" onclick="loadMoreScout()" style="padding:9px 20px">Load More Players</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-squad" onclick="showTab('squad', this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Squad</span>
+    </button>
+    <button class="nav-btn" id="nav-tactic" onclick="showTab('tactic', this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Tactics</span>
+    </button>
+    <button class="nav-btn" id="nav-finances" onclick="showTab('finances', this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Club</span>
+    </button>
+    <button class="nav-btn" id="nav-scout" onclick="showTab('scout', this)">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Scouting</span>
+    </button>
+  </nav>
+
+  <div id="playerModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script src="/planner.js"></script>
+  <script>
+    let STATE = null;
+    let PLAYER_INDEX = {};
+    let PHASE = 'ip';
+    let UNIT_FILTER = 'all';
+
+    let SQUAD_SORT = { col: 'pos', dir: 1 };
+    let SCOUT_SORT = { col: 'value', dir: -1 };
+    let SCOUT_DATA = [];
+    let SCOUT_TOTAL = 0;
+    let SCOUT_LIMIT = 250;
+    let SIMILAR_UID = 0;
+
+    let CURRENT_TAB = 'squad';
+    let OPEN_MODAL_UID = null;
+    let NAV_STACK = [];
+
+    const MINI_COORDS = {
+      gk: [50, 91], dc: [50, 76], dl: [16, 75], dr: [84, 75],
+      wbl: [16, 60], wbr: [84, 60], dm: [50, 58],
+      ml: [16, 43], mc: [50, 43], mr: [84, 43],
+      aml: [18, 25], amc: [50, 27], amr: [82, 25], stc: [50, 12]
+    };
+
+    const fmtMoney = n => (n !== null && n !== undefined && n !== 0) ? '£' + Number(n).toLocaleString() : '£0';
+    const fmtShortMoney = n => {
+      if (!n) return '£0';
+      const abs = Math.abs(n), sign = n < 0 ? '-' : '';
+      if (abs >= 1e6) return sign + '£' + (abs / 1e6).toFixed(1) + 'm';
+      if (abs >= 1e3) return sign + '£' + Math.round(abs / 1e3) + 'k';
+      return sign + '£' + abs;
+    };
+    const fmtPlayerValue = (p, full = false) => {
+      const v = p.value || 0;
+      const st = (p.value_state || '').toLowerCase();
+      if (v > 0) return full ? fmtMoney(v) : fmtShortMoney(v);
+      if (p.club_uid || (st && st !== 'ok')) return '<span class="sub">Not for Sale</span>';
+      return '<span class="badge good">Free Agent</span>';
+    };
+    const ordinal = n => {
+      if (!n) return '—';
+      const s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+    const badgeClass = s => s >= 75 ? 'good' : s >= 62 ? 'mid' : 'bad';
+
+    function pushNav() {
+      NAV_STACK.push({ tab: CURRENT_TAB, modalUid: OPEN_MODAL_UID, similarUid: SIMILAR_UID });
+      if (NAV_STACK.length > 25) NAV_STACK.shift();
+      document.getElementById('backBtn').classList.remove('hidden');
+      try { history.pushState({ idx: NAV_STACK.length }, ''); } catch (e) {}
+    }
+
+    function goBack() {
+      if (!NAV_STACK.length) return;
+      const prev = NAV_STACK.pop();
+      if (!NAV_STACK.length) document.getElementById('backBtn').classList.add('hidden');
+      if (prev.similarUid !== SIMILAR_UID) {
+        SIMILAR_UID = prev.similarUid;
+        document.getElementById('similarBanner').classList.toggle('hidden', !SIMILAR_UID);
+      }
+      showTab(prev.tab, null, true);
+      if (prev.modalUid) {
+        openPlayer(prev.modalUid, true);
+      } else {
+        closeModal(true);
+      }
+    }
+    window.addEventListener('popstate', () => { if (NAV_STACK.length) goBack(); });
+
+    function footSummary(l, r) {
+      const pips = v => {
+        const cls = v >= 15 ? 'strong' : v >= 10 ? 'fair' : 'weak';
+        const count = v >= 18 ? 4 : v >= 14 ? 3 : v >= 9 ? 2 : 1;
+        return [1,2,3,4].map(i => `<span class="pip ${i <= count ? cls : ''}"></span>`).join('');
+      };
+      let label = 'Right';
+      if (l >= 18 && r >= 18) label = 'Either';
+      else if (l > r) label = r >= 14 ? 'Left (Strong Right)' : 'Left Only';
+      else label = l >= 14 ? 'Right (Strong Left)' : 'Right Only';
+
+      return `<span><b>${label}</b></span>
+        <span class="foot-bar">L <span class="foot-pips">${pips(l)}</span></span>
+        <span class="foot-bar">R <span class="foot-pips">${pips(r)}</span></span>`;
+    }
+
+    function buildMiniPitch(positions) {
+      const dots = Object.entries(MINI_COORDS).map(([pos, [x, y]]) => {
+        const val = (positions || {})[pos] || 0;
+        if (val < 8) return '';
+        const cls = val >= 18 ? 'mp-nat' : val >= 15 ? 'mp-acc' : val >= 12 ? 'mp-comp' : 'mp-awk';
+        const lbl = pos === 'stc' ? 'ST' : pos.toUpperCase();
+        return `<div class="mp-dot ${cls}" style="left:${x}%;top:${y}%">${lbl}</div>`;
+      }).join('');
+      return `<div class="mini-pitch">${dots}</div>`;
+    }
+
+    function buildRadarSvg(radar) {
+      if (!radar || !radar.axes || !radar.axes.length) return '';
+      const axes = radar.axes;
+      const cx = 135, cy = 115, rMax = 70;
+      const n = axes.length;
+      const pt = (idx, pct) => {
+        const ang = (Math.PI * 2 * idx / n) - Math.PI / 2;
+        const r = (pct / 100) * rMax;
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+      const rings = [25, 50, 75, 100].map(pct => {
+        const pts = axes.map((_, i) => pt(i, pct).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+      }).join('');
+      const spokes = axes.map((_, i) => {
+        const [x, y] = pt(i, 100);
+        return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>`;
+      }).join('');
+      const polyPts = axes.map((a, i) => pt(i, a.pct).join(',')).join(' ');
+      const labels = axes.map((a, i) => {
+        const [x, y] = pt(i, 128);
+        return `<text x="${x}" y="${y}" fill="#e2e8f0" font-size="9" font-weight="700" text-anchor="middle" dominant-baseline="middle">${a.label} (${a.pct})</text>`;
+      }).join('');
+
+      return `
+        <div style="text-align:center">
+          <svg width="270" height="230" viewBox="0 0 270 230">
+            ${rings}${spokes}
+            <polygon points="${polyPts}" fill="rgba(200, 255, 0, 0.22)" stroke="#c8ff00" stroke-width="2"/>
+            ${labels}
+          </svg>
+          <div class="sub" style="font-size:0.67rem">${radar.mode} • vs ${radar.group} Peers</div>
+        </div>
+      `;
+    }
+
+    function attrClass(attr, val) {
+      const flip = (STATE.catalog.lower_is_better || []).includes(attr);
+      const effective = flip ? (21 - val) : val;
+      if (effective >= 16) return 'a-elite';
+      if (effective >= 13) return 'a-good';
+      if (effective >= 9) return 'a-avg';
+      return 'a-low';
+    }
+
+    function showTab(name, btn, skipHistory = false) {
+      if (!skipHistory && (name !== CURRENT_TAB || OPEN_MODAL_UID)) pushNav();
+      CURRENT_TAB = name;
+      ['squad', 'tactic', 'finances', 'scout'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'scout' && !SCOUT_DATA.length) loadScout();
+    }
+
+    function setUnit(unitVal, btn) {
+      UNIT_FILTER = unitVal;
+      document.querySelectorAll('#unitSegmented .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSquad();
+    }
+
+    function setPhase(p) {
+      PHASE = p;
+      document.getElementById('phaseIpBtn').classList.toggle('active', p === 'ip');
+      document.getElementById('phaseOopBtn').classList.toggle('active', p === 'oop');
+      loadState();
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(`/api/state?mode=active&phase=${PHASE}`);
+        if (!res.ok) throw new Error('Static mode');
+        STATE = await res.json();
+      } catch (e) {
+        // GitHub Pages Static Mode
+        document.getElementById('localSyncControls').classList.add('hidden');
+        const [catRes, snapRes] = await Promise.all([fetch('./catalog.json'), fetch('./snapshot.json')]);
+        const catalog = await catRes.json();
+        const snapshot = await snapRes.json();
+        const savedNotes = JSON.parse(localStorage.getItem('fm27_notes') || '{}');
+        const savedTactic = JSON.parse(localStorage.getItem('fm27_tactic') || '{"include_reserves":false}');
+        STATE = { catalog, snapshot, notes: savedNotes, tactic: savedTactic, depth: null };
+        if (snapshot && snapshot.squad && snapshot.active_tactic) {
+          const pool = FM27Planner.poolPlayers(snapshot.squad, savedTactic.include_reserves, false);
+          const rawSlots = (PHASE === 'oop' ? snapshot.active_tactic.oop_slots : snapshot.active_tactic.ip_slots) || [];
+          const resolved = rawSlots.map(s => {
+            const role = catalog.roles.find(r => r.name.toLowerCase() === (s.raw_role_name || '').toLowerCase())
+              || catalog.roles.find(r => r.positions.includes(s.pos)) || catalog.roles[0];
+            return { ...s, role, role_id: role.id, role_name: s.raw_role_name || role.name };
+          });
+          STATE.depth = FM27Planner.buildDepth(pool, resolved);
+          STATE.depth.slots.forEach(sl => {
+            const orig = rawSlots.find(x => x.key === sl.key) || {};
+            sl.raw_role_name = orig.raw_role_name || sl.role_name;
+            sl.alt_pos = orig.alt_pos || '';
+            sl.alt_role = orig.alt_role || '';
+            sl.candidates = pool.map(p => ({ p, c: FM27Planner.scoreAtPosition(p, resolved.find(r => r.key === sl.key).role, sl.pos) }))
+              .filter(x => x.c.cover).sort((a, b) => b.c.score - a.c.score).slice(0, 6)
+              .map(x => ({ uid: x.p.uid, name: x.p.name, age: x.p.age, score: x.c.score }));
+          });
+        }
+      }
+      const cat = STATE.catalog;
+      const saveSel = document.getElementById('saveSelect');
+      if (saveSel && STATE.available_saves) {
+        const cur = saveSel.value || (STATE.snapshot && STATE.snapshot.save_name) || STATE.latest_save || '';
+        saveSel.innerHTML = STATE.available_saves.map(s => `<option value="${s}" ${s === cur ? 'selected' : ''}>${s}</option>`).join('');
+      }
+
+      const roleOpts = cat.roles.map(r => `<option value="${r.id}">${r.name} (${r.phase})</option>`).join('');
+      const sqRole = document.getElementById('squadRoleFilter');
+      const prevSqRole = sqRole.value;
+      sqRole.innerHTML = `<option value="">Role Fit (Off)</option>` + roleOpts;
+      sqRole.value = prevSqRole;
+
+      const scRole = document.getElementById('scoutRoleFilter');
+      const prevScRole = scRole.value;
+      scRole.innerHTML = `<option value="">All FM27 Roles</option>` + roleOpts;
+      scRole.value = prevScRole;
+
+      document.getElementById('incReserves').checked = !!STATE.tactic.include_reserves;
+
+      PLAYER_INDEX = {};
+      if (STATE.snapshot) {
+        (STATE.snapshot.squad || []).forEach(p => PLAYER_INDEX[p.uid] = p);
+        (STATE.snapshot.scouting || []).forEach(p => PLAYER_INDEX[p.uid] = p);
+
+        const c = STATE.snapshot.club || {};
+        const f = STATE.snapshot.finances || {};
+        const tac = STATE.snapshot.active_tactic;
+        const wageAvail = (f.wage_budget_weekly || 0) - (f.wage_payroll_weekly || 0);
+
+        document.getElementById('clubTitle').textContent = STATE.snapshot.club_name;
+        document.getElementById('saveMeta').textContent = `${c.game_date || ''} • ${STATE.snapshot.save_name}`;
+        document.getElementById('kpiPos').textContent = c.league_position
+          ? `${ordinal(c.league_position)} (${c.league_points || 0} pts)`
+          : (c.last_league_position ? `Pre-Season (${ordinal(c.last_league_position)})` : '—');
+        document.getElementById('kpiTrans').textContent = fmtShortMoney(f.transfer_budget_remaining);
+        document.getElementById('kpiWage').textContent = `${fmtShortMoney(wageAvail)}/wk`;
+
+        if (tac) document.getElementById('tacticNameLabel').textContent = `${tac.name} • ${tac.mentality}`;
+        renderFinances();
+      }
+
+      renderSquad();
+      renderTactic();
+    }
+
+    function updateSortChips(prefix, state, labels) {
+      Object.entries(labels).forEach(([col, lbl]) => {
+        const el = document.getElementById(`${prefix}-sort-${col}`);
+        if (!el) return;
+        const active = state.col === col;
+        el.classList.toggle('active', active);
+        el.textContent = active ? `${lbl} ${state.dir === 1 ? '▲' : '▼'}` : lbl;
+      });
+    }
+
+    function toggleSquadSort(col) {
+      if (SQUAD_SORT.col === col) SQUAD_SORT.dir *= -1;
+      else { SQUAD_SORT.col = col; SQUAD_SORT.dir = (col === 'name' || col === 'pos' || col === 'expires') ? 1 : -1; }
+      document.getElementById('resetSquadSortBtn').classList.remove('hidden');
+      renderSquad();
+    }
+
+    function resetSquadSort() {
+      SQUAD_SORT = { col: 'pos', dir: 1 };
+      document.getElementById('resetSquadSortBtn').classList.add('hidden');
+      renderSquad();
+    }
+
+    function onSquadRoleChange() {
+      const roleId = document.getElementById('squadRoleFilter').value;
+      document.getElementById('sq-sort-fit').classList.toggle('hidden', !roleId);
+      if (roleId) {
+        SQUAD_SORT = { col: 'fit', dir: -1 };
+        document.getElementById('resetSquadSortBtn').classList.remove('hidden');
+      } else {
+        resetSquadSort();
+        return;
+      }
+      renderSquad();
+    }
+
+    function compareItems(a, b, col, dir, notes) {
+      const getVal = item => {
+        const p = item.p;
+        if (col === 'name') return p.name.toLowerCase();
+        if (col === 'pos') return p.pos_rank;
+        if (col === 'age') return p.age;
+        if (col === 'ca') return p.ca;
+        if (col === 'value') return p.value || 0;
+        if (col === 'wage') return p.wage || 0;
+        if (col === 'expires') return p.expires || '9999';
+        if (col === 'fit') return item.fit ? item.fit.score : 0;
+        if (col === 'sim') return p.similarity || 0;
+        if (col === 'club') return (p.club_name || '').toLowerCase();
+        return p.pos_rank;
+      };
+      const va = getVal(a), vb = getVal(b);
+      if (va < vb) return -1 * dir;
+      if (va > vb) return 1 * dir;
+      return (a.p.pos_rank - b.p.pos_rank);
+    }
+
+    function renderSquad() {
+      updateSortChips('sq', SQUAD_SORT, {
+        pos: 'Pos', name: 'Name', age: 'Age', ca: 'CA / PA',
+        value: 'Value', wage: 'Wage', expires: 'Expiry', fit: 'Role Fit'
+      });
+
+      const container = document.getElementById('squadContainer');
+      if (!STATE.snapshot) {
+        container.innerHTML = '<div class="stat-box" style="text-align:center;padding:30px">Tap <b>Sync Save</b> at the top right to load your squad.</div>';
+        return;
+      }
+
+      const roleId = document.getElementById('squadRoleFilter').value;
+      const q = (document.getElementById('squadSearch').value || '').toLowerCase();
+      const role = roleId ? STATE.catalog.roles.find(r => r.id === roleId) : null;
+
+      const units = [
+        { slot: 0, title: 'First Team' },
+        { slot: 1, title: 'U21 Squad' },
+        { slot: 2, title: 'U18 Squad' },
+      ].filter(u => UNIT_FILTER === 'all' || String(u.slot) === UNIT_FILTER);
+
+      container.innerHTML = units.map(u => {
+        let list = STATE.snapshot.squad.filter(p => Number(p.team_slot || 0) === u.slot);
+        if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+
+        let scored = list.map(p => ({ p, fit: role ? FM27Planner.bestForRole(p, role) : null }));
+        scored.sort((a, b) => compareItems(a, b, SQUAD_SORT.col, SQUAD_SORT.dir, STATE.notes));
+
+        const cardsHtml = scored.map(({ p, fit }) => {
+          const key = String(p.unique_id || p.uid);
+          const existing = STATE.notes[key] || { tag: '', text: '' };
+          const tags = ['', ...STATE.catalog.tags].map(t => `<option value="${t}" ${existing.tag === t ? 'selected' : ''}>${t || 'Tag —'}</option>`).join('');
+          const mainPos = (p.natural && p.natural[0]) ? p.natural[0] : (p.primary_pos || 'mc');
+          const mainPosLbl = mainPos === 'stc' ? 'ST' : mainPos.toUpperCase();
+          const secPos = (p.natural || []).slice(1).map(x => x === 'stc' ? 'ST' : x.toUpperCase()).join('/');
+          const inj = p.injury ? `<span class="badge bad">${p.injury}</span>` : '';
+          const roleBadge = role ? `<span class="badge ${badgeClass(fit.score)}">${fit.score}%</span>` : '';
+
+          return `
+            <div class="p-card">
+              <div class="pos-shield ${mainPos === 'gk' ? 'gk' : ''}" onclick="openPlayer(${p.uid})">
+                <span>${mainPosLbl}</span>
+                ${secPos ? `<small>${secPos}</small>` : ''}
+              </div>
+              <div class="p-main" onclick="openPlayer(${p.uid})">
+                <div class="p-name-row">
+                  <span class="p-name">${p.name}</span>
+                  ${roleBadge}
+                  ${inj}
+                </div>
+                <div class="p-meta">
+                  <span>${p.age} yrs</span>
+                  <span>•</span>
+                  <span>CA <b>${p.ca}</b> / PA ${p.pa}</span>
+                  <span>•</span>
+                  <span>Exp ${p.expires || '—'}</span>
+                </div>
+              </div>
+              <div class="p-right" onclick="openPlayer(${p.uid})">
+                <div class="p-val">${fmtPlayerValue(p)}</div>
+                <div class="p-wage">${fmtShortMoney(p.wage)}/wk</div>
+              </div>
+              <div class="p-actions">
+                <select class="tag-${existing.tag}" onchange="savePlayerNote('${key}', '${p.name.replace(/'/g, "\\'")}', ${p.uid}, this.value, null)">${tags}</select>
+                <input type="text" value="${(existing.text || '').replace(/"/g, '&quot;')}" placeholder="Squad note..." onchange="savePlayerNote('${key}', '${p.name.replace(/'/g, "\\'")}', ${p.uid}, null, this.value)">
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="group-header">
+            <span class="group-title">${u.title}</span>
+            <span class="sub">${scored.length} players</span>
+          </div>
+          <div class="player-list">${cardsHtml || '<div class="stat-box sub">No players in this group</div>'}</div>
+        `;
+      }).join('');
+    }
+
+    function renderTactic() {
+      const pitch = document.getElementById('pitch');
+      const dTable = document.getElementById('depthTable');
+      const candList = document.getElementById('roleCandidatesList');
+      if (!STATE.depth) {
+        pitch.innerHTML = '<div style="padding:40px;text-align:center">Sync your save first to load your tactic.</div>';
+        return;
+      }
+
+      pitch.innerHTML = STATE.depth.slots.map(s => {
+        const st = s.starter
+          ? `<a class="player-link" onclick="openPlayer(${s.starter.uid})">${s.starter.name}</a> <span class="badge ${badgeClass(s.starter.score)}">${s.starter.score}%</span>`
+          : '<span class="bad">Empty</span>';
+        return `<div class="slot" style="left:${s.x}%;top:${s.y}%">
+          <div class="slot-pos">${s.label}</div>
+          <div>${st}</div>
+          <div style="color:var(--cyan);font-weight:700;font-size:0.66rem;margin-top:2px">${s.raw_role_name || s.role_name}</div>
+        </div>`;
+      }).join('');
+
+      candList.innerHTML = STATE.depth.slots.map(s => {
+        const pills = (s.candidates || []).map(c =>
+          `<span class="cand-pill" onclick="openPlayer(${c.uid})"><b>${c.name}</b> <span class="badge ${badgeClass(c.score)}">${c.score}%</span></span>`
+        ).join('') || '<span class="sub">No natural/competent cover</span>';
+        return `<div class="role-card">
+          <div class="role-card-head">
+            <div><span class="pos-chip pos-nat">${s.label}</span> <b>${s.raw_role_name || s.role_name}</b></div>
+            <span class="sub">${PHASE === 'ip' ? 'OOP' : 'IP'}: ${s.alt_pos} ${s.alt_role}</span>
+          </div>
+          <div class="cand-list">${pills}</div>
+        </div>`;
+      }).join('');
+
+      dTable.innerHTML = STATE.depth.slots.map(s => {
+        const st = s.starter ? `<a class="player-link" onclick="openPlayer(${s.starter.uid})">${s.starter.name}</a> <span class="badge ${badgeClass(s.starter.score)}">${s.starter.score}%</span>` : '—';
+        const bk = s.rotation[0] ? `<a class="player-link" onclick="openPlayer(${s.rotation[0].uid})">${s.rotation[0].name}</a> (${s.rotation[0].score}%)` : '<span class="bad">None</span>';
+        return `<tr><td><span class="pos-chip pos-nat">${s.label}</span></td><td><b>${s.raw_role_name}</b><br><span class="sub">${PHASE === 'ip' ? 'OOP' : 'IP'}: ${s.alt_role}</span></td><td>${st}</td><td>${bk}</td></tr>`;
+      }).join('');
+    }
+
+    function renderFinances() {
+      const f = (STATE.snapshot && STATE.snapshot.finances) || {};
+      const c = (STATE.snapshot && STATE.snapshot.club) || {};
+      const fac = c.facilities || {};
+      const wageRoom = (f.wage_budget_weekly || 0) - (f.wage_payroll_weekly || 0);
+      const posDisplay = c.league_position
+        ? `${ordinal(c.league_position)} (${c.league_points || 0} pts / ${c.league_played || 0} pl)`
+        : (c.last_league_position ? `Pre-Season (Last: ${ordinal(c.last_league_position)})` : '—');
+
+      document.getElementById('finGrid').innerHTML = `
+        <div class="stat-box"><div class="stat-label">League Standing</div><div class="stat-val" style="color:var(--volt)">${posDisplay}</div></div>
+        <div class="stat-box"><div class="stat-label">Club Captains / Leaders</div><div class="stat-val" style="font-family:var(--font-sans);font-size:0.84rem">${(c.captains || []).join('<br>') || '—'}</div></div>
+        <div class="stat-box"><div class="stat-label">Club Reputation & Value</div><div class="stat-val">Rep ${c.reputation || '—'}</div><div class="sub">Squad Value: ${fmtShortMoney(c.squad_value)}</div></div>
+        <div class="stat-box"><div class="stat-label">Overall Bank Balance</div><div class="stat-val" style="color:var(--volt)">${fmtMoney(f.balance)}</div></div>
+        <div class="stat-box"><div class="stat-label">Transfer Budget</div><div class="stat-val">${fmtMoney(f.transfer_budget_remaining)}</div><div class="sub">Allocated: ${fmtMoney(f.transfer_budget_allocated)}</div></div>
+        <div class="stat-box"><div class="stat-label">Weekly Wage Payroll</div><div class="stat-val">${fmtMoney(f.wage_payroll_weekly)}/wk</div><div class="sub">Budget: ${fmtMoney(f.wage_budget_weekly)}/wk</div></div>
+        <div class="stat-box"><div class="stat-label">Available Wage Room</div><div class="stat-val" style="color:${wageRoom >= 0 ? 'var(--cyan)' : 'var(--red)'}">${fmtMoney(wageRoom)}/wk</div></div>
+        <div class="stat-box"><div class="stat-label">Scouting Budget</div><div class="stat-val">${fmtMoney(f.scouting_budget_remaining)}</div><div class="sub">Total: ${fmtMoney(f.scouting_budget)}</div></div>
+        <div class="stat-box"><div class="stat-label">Monthly Income / Spend</div><div class="stat-val">${fmtShortMoney(f.income_excluding_transfers)} / ${fmtShortMoney(f.expenditure_excluding_transfers)}</div><div class="sub">Net: ${fmtShortMoney(f.net)} (${f.month || 'Latest'})</div></div>
+        <div class="stat-box"><div class="stat-label">Facilities (1–20)</div><div class="stat-val" style="font-family:var(--font-sans);font-size:0.84rem">Train: ${fac.training || '—'} • Youth: ${fac.youth || '—'} • Recruit: ${fac.recruitment || '—'}</div></div>
+        <div class="stat-box"><div class="stat-label">First Team Profile</div><div class="stat-val">Age ${c.avg_age} • CA ${c.avg_ca}</div><div class="sub">Manager: ${c.manager || '—'}</div></div>
+      `;
+    }
+
+    function openPlayer(uid, skipHistory = false) {
+      const p = PLAYER_INDEX[uid];
+      if (!p) return;
+      if (!skipHistory && OPEN_MODAL_UID !== uid) pushNav();
+      OPEN_MODAL_UID = uid;
+      const cat = STATE.catalog;
+      const saveSel = document.getElementById('saveSelect');
+      if (saveSel && STATE.available_saves) {
+        const cur = saveSel.value || (STATE.snapshot && STATE.snapshot.save_name) || STATE.latest_save || '';
+        saveSel.innerHTML = STATE.available_saves.map(s => `<option value="${s}" ${s === cur ? 'selected' : ''}>${s}</option>`).join('');
+      }
+
+      const groupsHtml = cat.attribute_groups.map(g => {
+        const rows = g.attributes.map(a => {
+          const val = (p.attributes || {})[a] ?? '—';
+          return `<div class="attr-row"><span>${cat.attribute_labels[a] || a}</span><span class="${attrClass(a, val)}">${val}</span></div>`;
+        }).join('');
+        return `<div class="attr-card"><h4>${g.name}</h4>${rows}</div>`;
+      }).join('');
+
+      const rolesRanked = cat.roles
+        .map(r => ({ role: r, fit: FM27Planner.bestForRole(p, r) }))
+        .filter(x => x.fit.eligible)
+        .sort((a, b) => b.fit.score - a.fit.score)
+        .slice(0, 6)
+        .map(x => `<span class="badge ${badgeClass(x.fit.score)}" style="margin:2px">${x.role.name}: ${x.fit.score}%</span>`)
+        .join(' ');
+
+      const mbBtn = `<button class="sync-btn" style="margin-top:10px" onclick="findMoneyballReplacement(${p.uid})">Find Similar Players</button>`;
+
+      document.getElementById('modalContent').innerHTML = `
+        <div class="sheet-handle"></div>
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px">
+          <div>
+            <h2 style="font-family:var(--font-display);margin:0;font-size:1.5rem;letter-spacing:0.02em;text-transform:uppercase">
+              ${p.name} <span class="sub" style="font-family:var(--font-sans);text-transform:none">(${p.age} yrs • CA ${p.ca} / PA ${p.pa})</span>
+            </h2>
+            <div class="sub" style="margin-top:4px">Value: <b>${fmtPlayerValue(p, true)}</b> • Wage: ${fmtMoney(p.wage)}/wk • Expires: ${p.expires || '—'}</div>
+            <div class="sub" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <span>Height: <b>${p.height_cm || '—'}cm</b></span>
+              ${footSummary(p.left_foot || 10, p.right_foot || 10)}
+            </div>
+            <div style="margin-top:8px">${rolesRanked || ''}</div>
+            ${mbBtn}
+          </div>
+          <button class="pill-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-hero">
+          <div style="display:flex;gap:12px;align-items:center">
+            ${buildMiniPitch(p.positions)}
+            <div class="sub" style="font-size:0.72rem;line-height:1.8">
+              <div><span class="pos-chip pos-nat">■</span> Natural</div>
+              <div><span class="pos-chip pos-acc">■</span> Accomplished</div>
+              <div><span class="pos-chip pos-comp">■</span> Competent</div>
+            </div>
+          </div>
+          ${buildRadarSvg(p.radar)}
+        </div>
+        <div class="attr-grid">${groupsHtml}</div>
+      `;
+      document.getElementById('playerModal').classList.remove('hidden');
+    }
+
+    function closeModal(skipHistory = false) {
+      if (!skipHistory && OPEN_MODAL_UID !== null) pushNav();
+      OPEN_MODAL_UID = null;
+      document.getElementById('playerModal').classList.add('hidden');
+    }
+
+    function findMoneyballReplacement(uid) {
+      const p = PLAYER_INDEX[uid];
+      if (!p) return;
+      pushNav();
+      OPEN_MODAL_UID = null;
+      document.getElementById('playerModal').classList.add('hidden');
+      SIMILAR_UID = uid;
+      const fin = (STATE.snapshot && STATE.snapshot.finances) || {};
+      const maxBudget = fin.transfer_budget_remaining || 0;
+      document.getElementById('scoutPosFilter').value = '';
+      document.getElementById('scoutRoleFilter').value = '';
+      document.getElementById('scoutAge').value = Math.min(26, Math.max(21, p.age));
+      if (maxBudget > 0) document.getElementById('scoutMaxVal').value = maxBudget;
+      document.getElementById('similarBanner').classList.remove('hidden');
+      document.getElementById('similarText').textContent = `Similar Players to ${p.name} (${p.pos_group})`;
+      SCOUT_SORT = { col: 'sim', dir: -1 };
+      document.getElementById('sc-sort-sim').classList.remove('hidden');
+      showTab('scout', null, true);
+      loadScout();
+    }
+
+    function clearSimilar() {
+      SIMILAR_UID = 0;
+      document.getElementById('similarBanner').classList.add('hidden');
+      document.getElementById('sc-sort-sim').classList.add('hidden');
+      SCOUT_SORT = { col: 'value', dir: -1 };
+    }
+
+    async function saveTacticState() {
+      STATE.tactic.include_reserves = document.getElementById('incReserves').checked;
+      await fetch('/api/tactic', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(STATE.tactic) });
+      await loadState();
+    }
+
+    async function savePlayerNote(key, name, uid, newTag, newText) {
+      const cur = STATE.notes[key] || { tag: '', text: '' };
+      const tag = newTag !== null ? newTag : cur.tag;
+      const text = newText !== null ? newText : cur.text;
+      if (document.getElementById('localSyncControls').classList.contains('hidden')) {
+        STATE.notes[key] = { tag, text, name, uid };
+        localStorage.setItem('fm27_notes', JSON.stringify(STATE.notes));
+        return;
+      }
+      const res = await fetch('/api/note', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ key, name, uid, tag, text }) });
+      const data = await res.json();
+      STATE.notes = data.notes;
+    }
+
+    function resetScoutLimit() { SCOUT_LIMIT = 250; }
+    function loadMoreScout() { SCOUT_LIMIT += 250; loadScout(); }
+
+    function resetScoutFilters() {
+      document.getElementById('scoutPosFilter').value = '';
+      document.getElementById('scoutRoleFilter').value = '';
+      document.getElementById('scoutAge').value = '';
+      document.getElementById('scoutMaxVal').value = '';
+      document.getElementById('scoutSearch').value = '';
+      clearSimilar();
+      SCOUT_SORT = { col: 'value', dir: -1 };
+      SCOUT_LIMIT = 250;
+      loadScout();
+    }
+
+    function toggleScoutSort(col) {
+      if (SCOUT_SORT.col === col) SCOUT_SORT.dir *= -1;
+      else { SCOUT_SORT.col = col; SCOUT_SORT.dir = (col === 'name' || col === 'club' || col === 'pos') ? 1 : -1; }
+      renderScoutList();
+    }
+
+    async function loadScout() {
+      const pos = document.getElementById('scoutPosFilter').value;
+      const role = document.getElementById('scoutRoleFilter').value;
+      const maxAge = document.getElementById('scoutAge').value || 40;
+      const maxVal = document.getElementById('scoutMaxVal').value || 0;
+      const q = encodeURIComponent(document.getElementById('scoutSearch').value || '');
+
+      document.getElementById('sc-sort-fit').classList.toggle('hidden', !role);
+
+      if (document.getElementById('localSyncControls').classList.contains('hidden')) {
+        const rawQ = (document.getElementById('scoutSearch').value || '').trim().toLowerCase();
+        const roleObj = role ? STATE.catalog.roles.find(r => r.id === role) : null;
+        const targetP = SIMILAR_UID ? (STATE.snapshot.squad.concat(STATE.snapshot.scouting)).find(x => x.uid === SIMILAR_UID) : null;
+        let filtered = (STATE.snapshot.scouting || []).filter(p => {
+          if (p.age > maxAge) return false;
+          if (maxVal > 0 && (p.value > maxVal || (p.value === 0 && p.club_uid))) return false;
+          if (rawQ && !p.name.toLowerCase().includes(rawQ) && !(p.club_name || '').toLowerCase().includes(rawQ)) return false;
+          if (pos && !(p.natural || []).includes(pos) && !(p.accomplished || []).includes(pos)) return false;
+          if (targetP && p.pos_group !== targetP.pos_group) return false;
+          return true;
+        }).map(p => {
+          const fit = roleObj ? FM27Planner.bestForRole(p, roleObj) : null;
+          let sim = null;
+          if (targetP && targetP.radar && p.radar) {
+            const ta = targetP.radar.axes.map(a => a.pct), pa = p.radar.axes.map(a => a.pct);
+            const dist = Math.sqrt(ta.reduce((acc, v, i) => acc + Math.pow(v - pa[i], 2), 0) / ta.length);
+            sim = Math.max(0, Math.min(99, Math.round(100 - dist)));
+          }
+          return { ...p, fit, similarity: sim };
+        }).filter(p => !roleObj || (p.fit && p.fit.cover));
+        filtered.sort((a, b) => targetP ? (b.similarity - a.similarity) : roleObj ? (b.fit.score - a.fit.score) : ((b.value || 0) - (a.value || 0)));
+        SCOUT_TOTAL = filtered.length;
+        SCOUT_DATA = filtered.slice(0, SCOUT_LIMIT);
+        SCOUT_DATA.forEach(p => PLAYER_INDEX[p.uid] = p);
+        document.getElementById('scoutCountLabel').textContent = `${SCOUT_DATA.length.toLocaleString()} of ${SCOUT_TOTAL.toLocaleString()} players`;
+        document.getElementById('scoutMoreBtn').classList.toggle('hidden', SCOUT_DATA.length >= SCOUT_TOTAL);
+        renderScoutList();
+        return;
+      }
+      const res = await fetch(`/api/scout?pos=${pos}&role=${role}&max_age=${maxAge}&max_val=${maxVal}&similar_uid=${SIMILAR_UID}&limit=${SCOUT_LIMIT}&q=${q}`);
+      const data = await res.json();
+      SCOUT_DATA = data.players || [];
+      SCOUT_TOTAL = data.total || SCOUT_DATA.length;
+      SCOUT_DATA.forEach(p => PLAYER_INDEX[p.uid] = p);
+
+      document.getElementById('scoutCountLabel').textContent = `${SCOUT_DATA.length.toLocaleString()} of ${SCOUT_TOTAL.toLocaleString()} players`;
+      document.getElementById('scoutMoreBtn').classList.toggle('hidden', SCOUT_DATA.length >= SCOUT_TOTAL);
+      renderScoutList();
+    }
+
+    function renderScoutList() {
+      updateSortChips('sc', SCOUT_SORT, {
+        value: 'Value', ca: 'CA / PA', age: 'Age', wage: 'Wage',
+        pos: 'Pos', name: 'Name', sim: 'Radar Match', fit: 'Role Fit'
+      });
+
+      const role = document.getElementById('scoutRoleFilter').value;
+      let list = SCOUT_DATA.map(p => ({ p, fit: p.fit }));
+      if (SCOUT_SORT.col) {
+        list.sort((a, b) => compareItems(a, b, SCOUT_SORT.col, SCOUT_SORT.dir, STATE.notes));
+      }
+
+      document.getElementById('scoutList').innerHTML = list.map(({ p }) => {
+        const key = String(p.unique_id || p.uid);
+        const existing = STATE.notes[key] || { tag: '', text: '' };
+        const mainPos = (p.natural && p.natural[0]) ? p.natural[0] : (p.primary_pos || 'mc');
+        const mainPosLbl = mainPos === 'stc' ? 'ST' : mainPos.toUpperCase();
+        const secPos = (p.natural || []).slice(1).map(x => x === 'stc' ? 'ST' : x.toUpperCase()).join('/');
+        const simBadge = SIMILAR_UID ? `<span class="badge good">${p.similarity || 0}% Match</span>` : '';
+        const roleBadge = (role && p.fit) ? `<span class="badge ${badgeClass(p.fit.score)}">${p.fit.score}%</span>` : '';
+
+        return `
+          <div class="p-card">
+            <div class="pos-shield ${mainPos === 'gk' ? 'gk' : ''}" onclick="openPlayer(${p.uid})">
+              <span>${mainPosLbl}</span>
+              ${secPos ? `<small>${secPos}</small>` : ''}
+            </div>
+            <div class="p-main" onclick="openPlayer(${p.uid})">
+              <div class="p-name-row">
+                <span class="p-name">${p.name}</span>
+                ${simBadge}
+                ${roleBadge}
+              </div>
+              <div class="p-meta">
+                <span style="color:#cbd5e1;font-weight:600">${p.club_name || 'Free Agent'}</span>
+                <span>•</span>
+                <span>${p.age} yrs</span>
+                <span>•</span>
+                <span>CA <b>${p.ca}</b> / PA ${p.pa}</span>
+              </div>
+            </div>
+            <div class="p-right" onclick="openPlayer(${p.uid})">
+              <div class="p-val">${fmtPlayerValue(p)}</div>
+              <div class="p-wage">${fmtShortMoney(p.wage)}/wk</div>
+            </div>
+            <div class="p-actions">
+              <input type="text" value="${(existing.text || '').replace(/"/g, '&quot;')}" placeholder="Shortlist note..." onchange="savePlayerNote('${key}', '${p.name.replace(/'/g, "\\'")}', ${p.uid}, '', this.value)">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function syncSave() {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true; btn.textContent = 'Syncing...';
+      try {
+        const chosenSave = document.getElementById('saveSelect') ? document.getElementById('saveSelect').value : '';
+        const res = await fetch('/api/sync', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ save_name: chosenSave }) });
+        const data = await res.json();
+        if (!data.ok) alert('Error: ' + data.error);
+        await loadState();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sync Save';
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
