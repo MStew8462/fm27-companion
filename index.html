@@ -656,6 +656,10 @@
         <select id="saveSelect" style="max-width:165px;padding:6px 8px;font-size:0.75rem"></select>
         <button class="sync-btn" id="syncBtn" onclick="syncSave()">Sync</button>
       </div>
+      <div id="staticUploadControls" class="hidden">
+        <input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="loadUploadedJson(event)">
+        <button class="pill-btn" onclick="document.getElementById('jsonFileInput').click()" style="border-color:var(--volt);color:var(--volt)">Load Save JSON</button>
+      </div>
     </div>
     <div class="kpi-ribbon">
       <div class="kpi-pill"><div class="kpi-lbl">League Standing</div><div class="kpi-num" id="kpiPos">—</div></div>
@@ -857,10 +861,24 @@
       try { history.pushState({ idx: NAV_STACK.length }, ''); } catch (e) {}
     }
 
+    function updateBackBtnVisibility() {
+      const hasHistory = NAV_STACK.length > 0 || OPEN_MODAL_UID !== null;
+      document.getElementById('backBtn').classList.toggle('hidden', !hasHistory);
+    }
+
     function goBack() {
-      if (!NAV_STACK.length) return;
+      // If a player sheet is open, Back simply dismisses it without re-queuing it
+      if (OPEN_MODAL_UID !== null) {
+        OPEN_MODAL_UID = null;
+        document.getElementById('playerModal').classList.add('hidden');
+        updateBackBtnVisibility();
+        return;
+      }
+      if (!NAV_STACK.length) {
+        updateBackBtnVisibility();
+        return;
+      }
       const prev = NAV_STACK.pop();
-      if (!NAV_STACK.length) document.getElementById('backBtn').classList.add('hidden');
       if (prev.similarUid !== SIMILAR_UID) {
         SIMILAR_UID = prev.similarUid;
         document.getElementById('similarBanner').classList.toggle('hidden', !SIMILAR_UID);
@@ -868,11 +886,10 @@
       showTab(prev.tab, null, true);
       if (prev.modalUid) {
         openPlayer(prev.modalUid, true);
-      } else {
-        closeModal(true);
       }
+      updateBackBtnVisibility();
     }
-    window.addEventListener('popstate', () => { if (NAV_STACK.length) goBack(); });
+    window.addEventListener('popstate', () => { if (OPEN_MODAL_UID !== null || NAV_STACK.length) goBack(); });
 
     function footSummary(l, r) {
       const pips = v => {
@@ -979,6 +996,8 @@
         // GitHub Pages Static Mode
         const syncEl = document.getElementById('localSyncControls');
         if (syncEl) syncEl.classList.add('hidden');
+        const upEl = document.getElementById('staticUploadControls');
+        if (upEl) upEl.classList.remove('hidden');
         try {
           const [catRes, snapRes] = await Promise.all([fetch('./catalog.json'), fetch('./snapshot.json')]);
           if (!catRes.ok || !snapRes.ok) throw new Error(`HTTP ${catRes.status}/${snapRes.status}`);
@@ -1267,8 +1286,8 @@
     function openPlayer(uid, skipHistory = false) {
       const p = PLAYER_INDEX[uid] || PLAYER_INDEX[String(uid)] || (STATE && STATE.snapshot && ((STATE.snapshot.squad || []).concat(STATE.snapshot.scouting || [])).find(x => String(x.uid) === String(uid)));
       if (!p) return;
-      if (!skipHistory && OPEN_MODAL_UID !== uid) pushNav();
       OPEN_MODAL_UID = uid;
+      updateBackBtnVisibility();
       const cat = STATE.catalog;
       const saveSel = document.getElementById('saveSelect');
       if (saveSel && STATE.available_saves) {
@@ -1327,10 +1346,10 @@
       document.getElementById('playerModal').classList.remove('hidden');
     }
 
-    function closeModal(skipHistory = false) {
-      if (!skipHistory && OPEN_MODAL_UID !== null) pushNav();
+    function closeModal() {
       OPEN_MODAL_UID = null;
       document.getElementById('playerModal').classList.add('hidden');
+      updateBackBtnVisibility();
     }
 
     function findMoneyballReplacement(uid) {
@@ -1503,6 +1522,35 @@
           </div>
         `;
       }).join('');
+    }
+
+    function loadUploadedJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const snap = JSON.parse(reader.result);
+          if (!snap.squad) throw new Error('Invalid snapshot JSON');
+          STATE.snapshot = snap;
+          PLAYER_INDEX = {};
+          (snap.squad || []).forEach(p => PLAYER_INDEX[p.uid] = p);
+          (snap.scouting || []).forEach(p => PLAYER_INDEX[p.uid] = p);
+          const c = snap.club || {};
+          const f = snap.finances || {};
+          const wageAvail = (f.wage_budget_weekly || 0) - (f.wage_payroll_weekly || 0);
+          document.getElementById('clubTitle').textContent = snap.club_name || 'FM27 Save';
+          document.getElementById('saveMeta').textContent = `${c.game_date || ''} • ${snap.save_name || file.name}`;
+          document.getElementById('kpiTrans').textContent = fmtShortMoney(f.transfer_budget_remaining);
+          document.getElementById('kpiWage').textContent = `${fmtShortMoney(wageAvail)}/wk`;
+          renderFinances();
+          renderSquad();
+          renderTactic();
+        } catch (err) {
+          alert('Could not load file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
     }
 
     async function syncSave() {
