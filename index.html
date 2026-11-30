@@ -977,31 +977,43 @@
         STATE = await res.json();
       } catch (e) {
         // GitHub Pages Static Mode
-        document.getElementById('localSyncControls').classList.add('hidden');
-        const [catRes, snapRes] = await Promise.all([fetch('./catalog.json'), fetch('./snapshot.json')]);
-        const catalog = await catRes.json();
-        const snapshot = await snapRes.json();
-        const savedNotes = JSON.parse(localStorage.getItem('fm27_notes') || '{}');
-        const savedTactic = JSON.parse(localStorage.getItem('fm27_tactic') || '{"include_reserves":false}');
-        STATE = { catalog, snapshot, notes: savedNotes, tactic: savedTactic, depth: null };
-        if (snapshot && snapshot.squad && snapshot.active_tactic) {
-          const pool = FM27Planner.poolPlayers(snapshot.squad, savedTactic.include_reserves, false);
-          const rawSlots = (PHASE === 'oop' ? snapshot.active_tactic.oop_slots : snapshot.active_tactic.ip_slots) || [];
-          const resolved = rawSlots.map(s => {
-            const role = catalog.roles.find(r => r.name.toLowerCase() === (s.raw_role_name || '').toLowerCase())
-              || catalog.roles.find(r => r.positions.includes(s.pos)) || catalog.roles[0];
-            return { ...s, role, role_id: role.id, role_name: s.raw_role_name || role.name };
-          });
-          STATE.depth = FM27Planner.buildDepth(pool, resolved);
-          STATE.depth.slots.forEach(sl => {
-            const orig = rawSlots.find(x => x.key === sl.key) || {};
-            sl.raw_role_name = orig.raw_role_name || sl.role_name;
-            sl.alt_pos = orig.alt_pos || '';
-            sl.alt_role = orig.alt_role || '';
-            sl.candidates = pool.map(p => ({ p, c: FM27Planner.scoreAtPosition(p, resolved.find(r => r.key === sl.key).role, sl.pos) }))
-              .filter(x => x.c.cover).sort((a, b) => b.c.score - a.c.score).slice(0, 6)
-              .map(x => ({ uid: x.p.uid, name: x.p.name, age: x.p.age, score: x.c.score }));
-          });
+        const syncEl = document.getElementById('localSyncControls');
+        if (syncEl) syncEl.classList.add('hidden');
+        try {
+          const [catRes, snapRes] = await Promise.all([fetch('./catalog.json'), fetch('./snapshot.json')]);
+          if (!catRes.ok || !snapRes.ok) throw new Error(`HTTP ${catRes.status}/${snapRes.status}`);
+          const catalog = await catRes.json();
+          const snapshot = await snapRes.json();
+          const savedNotes = JSON.parse(localStorage.getItem('fm27_notes') || '{}');
+          const savedTactic = JSON.parse(localStorage.getItem('fm27_tactic') || '{"include_reserves":false}');
+          STATE = { catalog, snapshot, notes: savedNotes, tactic: savedTactic, depth: null };
+          if (snapshot && snapshot.squad && snapshot.active_tactic && typeof FM27Planner !== 'undefined') {
+            const pool = FM27Planner.poolPlayers(snapshot.squad, savedTactic.include_reserves, false);
+            const rawSlots = (PHASE === 'oop' ? snapshot.active_tactic.oop_slots : snapshot.active_tactic.ip_slots) || [];
+            const resolved = rawSlots.map(s => {
+              const role = (catalog.roles || []).find(r => r.name.toLowerCase() === (s.raw_role_name || '').toLowerCase())
+                || (catalog.roles || []).find(r => (r.positions || []).includes(s.pos)) || (catalog.roles || [])[0];
+              return { ...s, role, role_id: role ? role.id : '', role_name: s.raw_role_name || (role ? role.name : s.pos) };
+            });
+            STATE.depth = FM27Planner.buildDepth(pool, resolved);
+            (STATE.depth.slots || []).forEach(sl => {
+              const orig = rawSlots.find(x => x.key === sl.key) || {};
+              const matched = resolved.find(r => r.key === sl.key);
+              sl.raw_role_name = orig.raw_role_name || sl.role_name;
+              sl.alt_pos = orig.alt_pos || '';
+              sl.alt_role = orig.alt_role || '';
+              sl.rotation = sl.rotation || [];
+              sl.candidates = (matched && matched.role)
+                ? pool.map(p => ({ p, c: FM27Planner.scoreAtPosition(p, matched.role, sl.pos) }))
+                    .filter(x => x.c && x.c.cover).sort((a, b) => b.c.score - a.c.score).slice(0, 6)
+                    .map(x => ({ uid: x.p.uid, name: x.p.name, age: x.p.age, score: x.c.score }))
+                : [];
+            });
+          }
+        } catch (err) {
+          document.getElementById('saveMeta').textContent = 'Load error: ' + err.message;
+          console.error(err);
+          return;
         }
       }
       const cat = STATE.catalog;
@@ -1253,7 +1265,7 @@
     }
 
     function openPlayer(uid, skipHistory = false) {
-      const p = PLAYER_INDEX[uid];
+      const p = PLAYER_INDEX[uid] || PLAYER_INDEX[String(uid)] || (STATE && STATE.snapshot && ((STATE.snapshot.squad || []).concat(STATE.snapshot.scouting || [])).find(x => String(x.uid) === String(uid)));
       if (!p) return;
       if (!skipHistory && OPEN_MODAL_UID !== uid) pushNav();
       OPEN_MODAL_UID = uid;
@@ -1264,7 +1276,7 @@
         saveSel.innerHTML = STATE.available_saves.map(s => `<option value="${s}" ${s === cur ? 'selected' : ''}>${s}</option>`).join('');
       }
 
-      const groupsHtml = cat.attribute_groups.map(g => {
+      const groupsHtml = (cat.attribute_groups || []).map(g => {
         const rows = g.attributes.map(a => {
           const val = (p.attributes || {})[a] ?? '—';
           return `<div class="attr-row"><span>${cat.attribute_labels[a] || a}</span><span class="${attrClass(a, val)}">${val}</span></div>`;
